@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,14 +8,6 @@
 <title>Santa Calling</title>
 
 <style>
-:root {
-  --bg: #07150f;
-  --gold: #e8c875;
-  --muted: #a9b5ad;
-  --panel: #10231a;
-  --line: #294334;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -22,10 +15,9 @@
 body {
   margin: 0;
   background: radial-gradient(circle at 50% 0,
-    #1b3a2a 0, #07150f 58%);
-  color: #fff;
-  font: 16px system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
+    #1b3a2a, #07150f 58%);
+  color: white;
+  font: 16px system-ui, sans-serif;
   min-height: 100vh;
 }
 
@@ -40,39 +32,34 @@ header {
   margin: 8px 0 24px;
 }
 
-header .mark {
-  font-size: 38px;
-}
-
 h1 {
   font-size: 28px;
-  margin: 4px 0;
-  color: var(--gold);
-}
-
-.sub {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.panel {
-  background: #10231add;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 18px;
-  margin: 14px 0;
-  box-shadow: 0 12px 30px #0003;
+  color: #e8c875;
+  margin: 4px;
 }
 
 h2 {
   font-size: 16px;
+  color: #e8c875;
   margin: 0 0 14px;
-  color: var(--gold);
+}
+
+.sub, .note {
+  color: #a9b5ad;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.panel {
+  background: #10231add;
+  border: 1px solid #294334;
+  border-radius: 20px;
+  padding: 18px;
+  margin: 14px 0;
 }
 
 label {
   display: block;
-  color: #dce6df;
   font-size: 13px;
   margin: 12px 0 6px;
 }
@@ -82,15 +69,48 @@ input, select, textarea {
   border: 1px solid #385543;
   border-radius: 12px;
   background: #08170f;
-  color: #fff;
+  color: white;
   padding: 13px;
   font: inherit;
-  outline: none;
 }
 
 textarea {
   min-height: 75px;
   resize: vertical;
+}
+
+button {
+  border: 0;
+  border-radius: 14px;
+  padding: 15px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: white;
+  background: #294334;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+/* GREEN CALL BUTTON */
+
+.primary {
+  width: 100%;
+  background: linear-gradient(135deg,
+    #22b653, #16883d);
+  margin-top: 10px;
+  font-size: 18px;
+}
+
+.phone-icon {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+  fill: currentColor;
+  margin-right: 8px;
 }
 
 .grid {
@@ -101,65 +121,59 @@ textarea {
 
 .style {
   border: 1px solid #385543;
-  border-radius: 14px;
-  padding: 10px 7px;
   background: #0a1a11;
-  color: white;
-  text-align: center;
-  cursor: pointer;
-  min-height: 100px;
+  padding: 10px 5px;
+  min-height: 90px;
 }
 
-.style .emoji {
+.style span {
+  display: block;
   font-size: 25px;
-  display: block;
-  margin-bottom: 8px;
-}
-
-.style small {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  margin-top: 4px;
+  margin-bottom: 6px;
 }
 
 .style[aria-pressed=true] {
-  border: 2px solid var(--gold);
+  border: 2px solid #e8c875;
   background: #263b2b;
 }
 
-button {
-  border: 0;
-  border-radius: 14px;
-  padding: 15px 18px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
+/* MULTIPLE CHILDREN */
 
-.primary {
-  width: 100%;
-  background: linear-gradient(135deg,
-    #e9cf87, #bd8d3c);
-  color: #201606;
-  margin-top: 10px;
-}
-
-.note {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted);
-  margin: 10px 2px;
-}
-
-.voice-info {
-  background: #08170f;
+.kid {
   border: 1px solid #385543;
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 12px;
-  margin-top: 10px;
-  color: var(--gold);
-  font-size: 13px;
+  margin: 12px 0;
+}
+
+.kidhead, .fields {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.kidhead {
+  justify-content: space-between;
+}
+
+.fields > div:first-child {
+  flex: 3;
+  min-width: 0;
+}
+
+.fields > div:last-child {
+  flex: 1;
+  min-width: 65px;
+}
+
+.remove {
+  padding: 7px 10px;
+}
+
+.add {
+  width: 100%;
+  background: transparent;
+  border: 1px solid #385543;
 }
 
 /* FULL SCREEN CALL */
@@ -173,6 +187,8 @@ button {
 }
 
 #callShell {
+  position: relative;
+  isolation: isolate;
   height: 100vh;
   height: 100dvh;
   width: 100%;
@@ -195,13 +211,27 @@ button {
 }
 
 .call-santa {
-  background: radial-gradient(circle at top,
-    #31543b, #07150f);
+  background: linear-gradient(
+    #061a2b, #153d36, #07150f);
 }
 
-#styleName {
+/* CHRISTMAS BACKGROUND */
+
+#christmasScene {
   display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
 }
+
+.call-santa #christmasScene {
+  display: block;
+}
+
+/* SANTA PORTRAIT */
 
 #portrait {
   width: clamp(150px, 60vw, 240px);
@@ -210,42 +240,49 @@ button {
   margin: 30px auto 25px;
   border-radius: 50%;
   background: #111 url('./santa.png')
-    center center / cover no-repeat;
-  border: none;
-  box-shadow: none;
+    center / cover no-repeat;
+}
+
+.call-santa #portrait {
+  box-shadow: 0 0 25px #e8c87566;
+  border: 2px solid #e8c875;
 }
 
 #callName {
   font-size: 34px;
   font-weight: 500;
   margin: 8px 0;
-  color: white;
 }
 
 #status {
   color: #dce2df;
-  font-size: 16px;
   margin-top: 8px;
 }
 
 #liveState {
   margin-top: 8px;
-  color: #b6c0ba;
+  color: #dce2df;
   font-size: 13px;
 }
 
 #timer {
   font-size: 18px;
-  font-variant-numeric: tabular-nums;
   margin-top: 15px;
-  color: #ddd;
   visibility: hidden;
+  font-variant-numeric: tabular-nums;
 }
+
+.call-santa #callName,
+.call-santa #status,
+.call-santa #liveState,
+.call-santa #timer {
+  text-shadow: 0 2px 6px #000;
+}
+
+/* CALL CONTROLS */
 
 .controls {
   display: flex;
-  justify-content: center;
-  align-items: center;
   gap: 65px;
   margin-top: auto;
   padding-top: 35px;
@@ -256,11 +293,9 @@ button {
   width: 75px;
   height: 75px;
   border-radius: 50%;
-  background: #ffffff25;
-  color: white;
-  border: none;
-  font-size: 25px;
+  background: #ffffff30;
   padding: 0;
+  font-size: 25px;
 }
 
 .ctrl small {
@@ -273,17 +308,14 @@ button {
   background: #ed3038;
 }
 
-.call-ios .ctrl {
-  background: #ffffff30;
-}
-
 .call-ios .ctrl.hang {
   background: #ff3b30;
 }
 
-#back {
-  display: none;
+.call-santa .ctrl:not(.hang) {
+  background: #344e45;
 }
+
 </style>
 </head>
 
@@ -298,9 +330,11 @@ button {
 <main>
 
 <header>
-  <div class="mark">🎅</div>
+  <div style="font-size:38px">🎅</div>
   <h1>Santa Calling</h1>
-  <div class="sub">North Pole Hotline · V1.4</div>
+  <div class="sub">
+    North Pole Hotline · V1.5
+  </div>
 </header>
 
 <section id="setup">
@@ -309,35 +343,31 @@ button {
 
   <h2>Before the call</h2>
 
-  <label for="names">Children's names</label>
-  <input id="names"
-    placeholder="Enter children's names">
-
   <label for="language">Language</label>
+
   <select id="language">
     <option value="ro">🇷🇴 Romanian</option>
     <option value="en">🇬🇧 English</option>
     <option value="fi">🇫🇮 Finnish</option>
   </select>
 
-  <div class="voice-info" id="voiceInfo">
-    🎙 Moș Crăciun — Romanian voice
-  </div>
+  <h2 style="margin-top:20px">
+    Children joining the call
+  </h2>
 
-  <label for="age">Child age (optional)</label>
-  <input id="age" type="number"
-    min="2" max="17" placeholder="Age">
+  <div id="kids"></div>
 
-  <label for="personality">Santa's personality</label>
-  <select id="personality">
-    <option>Warm, magical and encouraging</option>
-    <option>Funny and playful</option>
-    <option>Calm, wise and reassuring</option>
-  </select>
+  <button class="add" id="add">
+    + Add another child
+  </button>
 
-  <label for="extra">Extra instructions (optional)</label>
+  <label for="extra">
+    General instructions (optional)
+  </label>
+
   <textarea id="extra"
-    placeholder="What should Santa talk about?"></textarea>
+    placeholder="What should Santa talk about?">
+  </textarea>
 
 </div>
 
@@ -348,24 +378,24 @@ button {
   <div class="grid">
 
     <button class="style"
-      data-style="android" aria-pressed="true">
-      <span class="emoji">📱</span>
+      data-style="android"
+      aria-pressed="true">
+      <span>📱</span>
       Android
-      <small>Android-inspired</small>
     </button>
 
     <button class="style"
-      data-style="ios" aria-pressed="false">
-      <span class="emoji">🍎</span>
+      data-style="ios"
+      aria-pressed="false">
+      <span>🍎</span>
       iPhone
-      <small>iOS-inspired</small>
     </button>
 
     <button class="style"
-      data-style="santa" aria-pressed="false">
-      <span class="emoji">🎄</span>
-      Santa
-      <small>Christmas design</small>
+      data-style="santa"
+      aria-pressed="false">
+      <span>🎄</span>
+      Christmas
     </button>
 
   </div>
@@ -377,58 +407,217 @@ button {
 </div>
 
 <button class="primary" id="callBtn">
-  ☎ &nbsp; Call Santa
+
+  <svg class="phone-icon"
+    viewBox="0 0 24 24">
+    <path d="M6.6 10.8a15 15 0 006.6 6.6
+    l2.2-2.2a1 1 0 011-.2
+    11 11 0 003.5.6 1 1 0 011 1V20
+    a1 1 0 01-1 1C10.6 21 3 13.4 3 4
+    a1 1 0 011-1h3.5a1 1 0 011 1
+    11 11 0 00.6 3.5 1 1 0 01-.2 1z"/>
+  </svg>
+
+  Call Santa
+
 </button>
 
 <p class="note">
   Santa is an AI-powered character.
-  Microphone access is required for live conversations.
+  Microphone access is required.
   A parent or guardian should supervise the call.
   Avoid entering sensitive personal information.
 </p>
 
 </section>
 
+<!-- LIVE CALL SCREEN -->
+
 <section id="call">
 
-  <div id="callShell" class="call-android">
+<div id="callShell" class="call-android">
 
-    <div id="styleName"></div>
+<!-- STATIC CHRISTMAS SCENERY -->
 
-    <div id="portrait"
-      role="img"
-      aria-label="Santa Claus">
-    </div>
+<svg id="christmasScene"
+  viewBox="0 0 400 850"
+  preserveAspectRatio="xMidYMid slice"
+  xmlns="http://www.w3.org/2000/svg">
 
-    <div id="callName">Santa Claus</div>
+<defs>
 
-    <div id="status">
-      Calling the North Pole…
-    </div>
+  <linearGradient id="sky"
+    x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#061827"/>
+    <stop offset="1" stop-color="#285346"/>
+  </linearGradient>
 
-    <div id="liveState">
-      Ringing…
-    </div>
+  <linearGradient id="snowGround"
+    x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#e0edf1"/>
+    <stop offset="1" stop-color="#78999f"/>
+  </linearGradient>
 
-    <div id="timer">00:00</div>
+  <radialGradient id="lightGlow">
+    <stop stop-color="#ffdc83"
+      stop-opacity=".85"/>
+    <stop offset="1"
+      stop-color="#ffdc83"
+      stop-opacity="0"/>
+  </radialGradient>
 
-    <div class="controls">
+  <g id="tree">
 
-      <button class="ctrl" id="mute"
-        aria-label="Mute microphone">
-        🎙<small>Mute</small>
-      </button>
+    <rect x="-7" y="130"
+      width="14" height="32"
+      fill="#68472d"/>
 
-      <button class="ctrl hang" id="hang"
-        aria-label="End call">
-        ☎<small>End call</small>
-      </button>
+    <path d="M0 0 L-37 60 H-19
+      L-49 105 H-27
+      L-65 150 H65
+      L27 105 H49
+      L19 60 H37Z"
+      fill="#104e38"/>
 
-    </div>
+    <path d="M-32 58 L0 4 L32 58
+      M-44 103 L-20 66
+      M-58 148 L-28 109"
+      stroke="#dcecf0"
+      stroke-width="6"
+      stroke-linecap="round"
+      fill="none"/>
 
-  </div>
+    <path d="M0 -15 L4 -4 L16 -4
+      L7 4 L10 16 L0 9
+      L-10 16 L-7 4 L-16 -4 L-4 -4Z"
+      fill="#ffda75"/>
 
-  <button id="back">Back to settings</button>
+    <g class="treeLights"></g>
+
+  </g>
+
+</defs>
+
+<rect width="400" height="850"
+  fill="url(#sky)"/>
+
+<!-- DISTANT FOREST -->
+
+<g fill="#0c302b" opacity=".8">
+
+  <path d="M0 480 L40 360 L80 480Z"/>
+  <path d="M40 480 L90 330 L140 480Z"/>
+  <path d="M100 500 L150 380 L200 500Z"/>
+  <path d="M230 500 L280 350 L330 500Z"/>
+  <path d="M300 480 L350 320 L400 480Z"/>
+
+</g>
+
+<!-- SNOW COVERED GROUND -->
+
+<path d="M0 630 Q100 580 200 640
+  T400 620 V850 H0Z"
+  fill="url(#snowGround)"/>
+
+<!-- CHRISTMAS TREES -->
+
+<use href="#tree"
+  transform="translate(40 480) scale(1.65)"/>
+
+<use href="#tree"
+  transform="translate(360 510) scale(1.45)"/>
+
+<!-- REINDEER -->
+
+<g transform="translate(260 675)"
+  fill="#795438">
+
+  <ellipse cx="0" cy="0"
+    rx="37" ry="19"/>
+
+  <path d="M20 0 L32 -48
+    L44 -42 L36 7Z"/>
+
+  <ellipse cx="43" cy="-47"
+    rx="20" ry="12"/>
+
+  <ellipse cx="60" cy="-43"
+    rx="9" ry="7"/>
+
+  <path d="M-25 8 L-28 55
+    H-20 L-12 9
+    M15 9 L17 55 H25 L28 8Z"/>
+
+  <path d="M-35 -5 L-49 -17
+    L-46 1Z"/>
+
+  <path d="M35 -54 L28 -77
+    L15 -87
+    M28 -77 L33 -95
+    M45 -55 L53 -77
+    L65 -88
+    M53 -77 L48 -95"
+    stroke="#b89971"
+    stroke-width="4"
+    stroke-linecap="round"
+    fill="none"/>
+
+  <circle cx="49" cy="-50"
+    r="2.5" fill="#17120d"/>
+
+  <circle cx="66" cy="-43"
+    r="4" fill="#e94a42"/>
+
+</g>
+
+<!-- STATIC SNOWFLAKES -->
+
+<g id="snowflakes"></g>
+
+<!-- CHRISTMAS STRING LIGHTS -->
+
+<path d="M0 8 Q200 95 400 8"
+  stroke="#405c48"
+  stroke-width="3"
+  fill="none"/>
+
+<g id="stringLights"></g>
+
+<!-- DARK FADE BEHIND CONTROLS -->
+
+<rect y="755" width="400" height="95"
+  fill="#07150f" opacity=".7"/>
+
+</svg>
+
+<div id="portrait"
+  role="img"
+  aria-label="Santa Claus">
+</div>
+
+<div id="callName">Santa Claus</div>
+
+<div id="status">Calling…</div>
+
+<div id="liveState">Ringing…</div>
+
+<div id="timer">00:00</div>
+
+<div class="controls">
+
+  <button class="ctrl" id="mute"
+    aria-label="Mute microphone">
+    🎙<small>Mute</small>
+  </button>
+
+  <button class="ctrl hang" id="hang"
+    aria-label="End call">
+    ☎<small>End call</small>
+  </button>
+
+</div>
+
+</div>
 
 </section>
 
@@ -437,92 +626,255 @@ button {
 <script type="module">
 
 import { Conversation } from
-  "https://esm.sh/@elevenlabs/client@1.42.0";
+  'https://esm.sh/@elevenlabs/client@1.42.0';
 
 const $ = id => document.getElementById(id);
 
 const AGENT_ID =
-  "agent_9201m9x8w40ce26tm7dvtctvgpye";
-
-const RING_DURATION = 6000;
-
-let selected = 'android';
-let seconds = 0;
-let tick = null;
-let muted = false;
-let conversation = null;
-let starting = false;
-let callAttempt = 0;
-
-let ringTimeout = null;
-let finishRingWait = null;
+  'agent_9201m9x8w40ce26tm7dvtctvgpye';
 
 const ringAudio = $('ringAudio');
 
-/* CUSTOM LANGUAGE VOICES */
+const RING_DURATION = 6000;
+
+/* BUILD STATIC CHRISTMAS DECORATIONS */
+
+const svgNS = 'http://www.w3.org/2000/svg';
+
+function circle(parent, x, y, radius, fill, opacity = 1) {
+
+  const c = document.createElementNS(svgNS, 'circle');
+
+  c.setAttribute('cx', x);
+  c.setAttribute('cy', y);
+  c.setAttribute('r', radius);
+  c.setAttribute('fill', fill);
+  c.setAttribute('opacity', opacity);
+
+  parent.appendChild(c);
+
+}
+
+for (let i = 0; i < 160; i++) {
+
+  circle(
+    $('snowflakes'),
+    (i * 137.53) % 400,
+    (i * 73.71) % 850,
+    0.8 + (i % 4) * 0.5,
+    'white',
+    0.65
+  );
+
+}
+
+const lightColors = [
+  '#ffda75',
+  '#ff6868',
+  '#a4f5c2',
+  '#8de9ff'
+];
+
+for (let i = 0; i < 16; i++) {
+
+  const x = 10 + i * 25;
+  const t = x / 400;
+  const y = 8 + 174 * t * (1 - t);
+
+  circle(
+    $('stringLights'),
+    x, y, 19, 'url(#lightGlow)'
+  );
+
+  circle(
+    $('stringLights'),
+    x, y, 4,
+    lightColors[i % 4]
+  );
+
+}
+
+document.querySelectorAll('.treeLights')
+  .forEach(group => {
+
+    for (let i = 0; i < 22; i++) {
+
+      const y = 25 + i * 5.3;
+
+      const x =
+        Math.sin(i * 3.7) * (y * 0.35);
+
+      circle(
+        group,
+        x, y, 10, 'url(#lightGlow)'
+      );
+
+      circle(
+        group,
+        x, y, 2.8,
+        lightColors[i % 4]
+      );
+
+    }
+
+  });
+
+/* LANGUAGE PROFILES */
 
 const languages = {
 
   ro: {
     language: 'Romanian',
     name: 'Moș Crăciun',
-    voiceLabel: 'Moș Crăciun — Romanian voice',
     greeting: 'Ho, ho, ho! Salut',
-    fallbackName: 'dragul Moșului',
-    location: 'the North Pole'
+    fallback: 'dragii Moșului',
+    location: 'the North Pole',
+    join: ' și '
   },
 
   en: {
     language: 'English',
     name: 'Santa Claus',
-    voiceLabel: 'Santa Claus — English voice',
     greeting: 'Ho, ho, ho! Hello there',
-    fallbackName: 'my little friend',
-    location: 'the North Pole'
+    fallback: 'my little friends',
+    location: 'the North Pole',
+    join: ' and '
   },
 
   fi: {
     language: 'Finnish',
     name: 'Joulupukki',
-    voiceLabel: 'Joulupukki — Finnish voice',
     greeting: 'Ho ho hoo! Hei',
-    fallbackName: 'rakas ystävä',
-    location: 'Korvatunturi'
+    fallback: 'rakkaat ystävät',
+    location: 'Korvatunturi',
+    join: ' ja '
   }
 
 };
 
-function updateVoiceInfo() {
+let selected = 'android';
+let tick = null;
+let muted = false;
+let conversation = null;
+let starting = false;
+let callAttempt = 0;
+let ringTimeout = null;
+let finishRingWait = null;
 
-  const lang = $('language').value;
+/* MULTIPLE CHILD PROFILES */
 
-  $('voiceInfo').textContent =
-    '🎙 ' + languages[lang].voiceLabel;
+function renumber() {
 
-}
+  const cards = [...$('kids').children];
 
-$('language').addEventListener(
-  'change', updateVoiceInfo
-);
+  cards.forEach((card, i) => {
 
-updateVoiceInfo();
+    card.querySelector('strong').textContent =
+      'Child ' + (i + 1);
 
-/* MP3 RINGING SYSTEM */
-
-function startRinging() {
-
-  stopRinging();
-
-  ringAudio.volume = 1.0;
-  ringAudio.currentTime = 0;
-
-  ringAudio.play().catch(error => {
-
-    console.warn('Ring playback failed:', error);
+    card.querySelector('.remove').disabled =
+      cards.length === 1;
 
   });
 
 }
+
+function addChild() {
+
+  const card = document.createElement('div');
+
+  card.className = 'kid';
+
+  card.innerHTML = `
+
+    <div class="kidhead">
+
+      <strong>Child</strong>
+
+      <button class="remove"
+        type="button"
+        aria-label="Remove child">
+        ✕
+      </button>
+
+    </div>
+
+    <div class="fields">
+
+      <div>
+        <label>
+          Name
+          <input class="name"
+            placeholder="Name"
+            maxlength="80">
+        </label>
+      </div>
+
+      <div>
+        <label>
+          Age
+          <input class="age"
+            type="number"
+            min="0"
+            max="17"
+            placeholder="Age">
+        </label>
+      </div>
+
+    </div>
+
+    <label>
+      Personal instructions (optional)
+
+      <textarea class="notes"
+        placeholder="Hobbies, achievements, encouragement…"></textarea>
+
+    </label>
+
+  `;
+
+  card.querySelector('.remove').onclick = () => {
+
+    card.remove();
+
+    renumber();
+
+  };
+
+  $('kids').append(card);
+
+  renumber();
+
+}
+
+$('add').onclick = addChild;
+
+addChild();
+
+/* THEME SELECTION */
+
+document.querySelectorAll('.style')
+  .forEach(button => {
+
+    button.onclick = () => {
+
+      selected = button.dataset.style;
+
+      document.querySelectorAll('.style')
+        .forEach(x => {
+
+          x.setAttribute(
+            'aria-pressed',
+            String(x === button)
+          );
+
+        });
+
+    };
+
+  });
+
+/* RINGING SOUND */
 
 function stopRinging() {
 
@@ -532,7 +884,17 @@ function stopRinging() {
 
     ringAudio.currentTime = 0;
 
-  } catch (error) {}
+  } catch {}
+
+}
+
+function startRinging() {
+
+  stopRinging();
+
+  ringAudio.volume = 1;
+
+  ringAudio.play().catch(console.warn);
 
 }
 
@@ -545,6 +907,7 @@ function waitForRinging() {
     ringTimeout = setTimeout(() => {
 
       ringTimeout = null;
+
       finishRingWait = null;
 
       resolve();
@@ -561,9 +924,9 @@ function cancelRingWait() {
 
     clearTimeout(ringTimeout);
 
-    ringTimeout = null;
-
   }
+
+  ringTimeout = null;
 
   if (finishRingWait) {
 
@@ -577,29 +940,9 @@ function cancelRingWait() {
 
 }
 
-/* CALL THEME SELECTION */
-
-document.querySelectorAll('.style').forEach(b => {
-
-  b.addEventListener('click', () => {
-
-    selected = b.dataset.style;
-
-    document.querySelectorAll('.style').forEach(x => {
-
-      x.setAttribute(
-        'aria-pressed', String(x === b)
-      );
-
-    });
-
-  });
-
-});
-
 /* CALL STATUS */
 
-function setLiveState(text) {
+function state(text) {
 
   $('liveState').textContent = text;
 
@@ -609,9 +952,7 @@ function setLiveState(text) {
 
 function startTimer() {
 
-  if (tick) clearInterval(tick);
-
-  seconds = 0;
+  clearInterval(tick);
 
   const connectedAt = Date.now();
 
@@ -621,7 +962,7 @@ function startTimer() {
 
   tick = setInterval(() => {
 
-    seconds = Math.floor(
+    const seconds = Math.floor(
       (Date.now() - connectedAt) / 1000
     );
 
@@ -644,11 +985,9 @@ function showSetup() {
 
   cancelRingWait();
 
-  if (tick) clearInterval(tick);
+  clearInterval(tick);
 
   tick = null;
-
-  $('timer').textContent = '00:00';
 
   $('timer').style.visibility = 'hidden';
 
@@ -657,8 +996,6 @@ function showSetup() {
   $('setup').style.display = 'block';
 
   $('callBtn').disabled = false;
-
-  $('callBtn').textContent = '☎ Call Santa';
 
   starting = false;
 
@@ -674,13 +1011,7 @@ async function endCall() {
 
   callAttempt++;
 
-  stopRinging();
-
-  cancelRingWait();
-
   const active = conversation;
-
-  conversation = null;
 
   showSetup();
 
@@ -692,7 +1023,7 @@ async function endCall() {
 
     } catch (error) {
 
-      console.warn('End session:', error);
+      console.warn(error);
 
     }
 
@@ -706,22 +1037,74 @@ $('callBtn').onclick = async () => {
 
   if (starting || conversation) return;
 
-  const attempt = ++callAttempt;
+  const cards = [...$('kids').children];
+
+  /* VALIDATE CHILD PROFILES */
+
+  for (const card of cards) {
+
+    const ageInput = card.querySelector('.age');
+
+    if (!ageInput.checkValidity()) {
+
+      ageInput.reportValidity();
+
+      return;
+
+    }
+
+    if (
+      !card.querySelector('.name').value.trim()
+      &&
+      (
+        ageInput.value ||
+        card.querySelector('.notes').value.trim()
+      )
+    ) {
+
+      card.querySelector('.name').focus();
+
+      alert(
+        'Please enter a name for each child with an age or instructions.'
+      );
+
+      return;
+
+    }
+
+  }
+
+  const roster = cards.map(card => ({
+
+    name:
+      card.querySelector('.name').value.trim(),
+
+    age:
+      card.querySelector('.age').value ||
+      'not provided',
+
+    notes:
+      card.querySelector('.notes').value.trim()
+
+  })).filter(child => child.name);
 
   const lang = $('language').value;
 
   const profile = languages[lang];
 
-  const childName =
-    $('names').value.trim() ||
-    profile.fallbackName;
+  const names = roster.map(child => child.name);
 
-  const age = $('age').value.trim();
+  const childName = names.length > 1
+
+    ? names.slice(0, -1).join(', ')
+      + profile.join
+      + names.at(-1)
+
+    : names[0] || profile.fallback;
 
   const extra = $('extra').value.trim();
 
-  const personality =
-    $('personality').value;
+  const attempt = ++callAttempt;
 
   starting = true;
 
@@ -740,7 +1123,7 @@ $('callBtn').onclick = async () => {
   $('status').textContent =
     'Calling ' + profile.location + '…';
 
-  setLiveState('Ringing…');
+  state('Ringing…');
 
   $('timer').style.visibility = 'hidden';
 
@@ -759,14 +1142,16 @@ $('callBtn').onclick = async () => {
 
     stopRinging();
 
-    setLiveState('Connecting…');
+    state('Connecting…');
 
-    const permissionStream =
+    const stream =
       await navigator.mediaDevices.getUserMedia({
+
         audio: true
+
       });
 
-    permissionStream.getTracks().forEach(track => {
+    stream.getTracks().forEach(track => {
 
       track.stop();
 
@@ -774,7 +1159,24 @@ $('callBtn').onclick = async () => {
 
     if (attempt !== callAttempt) return;
 
-    /* CONNECT USING THE SELECTED LANGUAGE */
+    /* INDIVIDUAL CHILD INSTRUCTIONS */
+
+    const childInstructions = roster.map(
+      (child, i) => ({
+
+        child: i + 1,
+
+        name: child.name,
+
+        age: child.age,
+
+        personal_instructions:
+          child.notes || 'None'
+
+      })
+    );
+
+    /* CONNECT TO ELEVENLABS */
 
     const session = await Conversation.startSession({
 
@@ -794,20 +1196,46 @@ $('callBtn').onclick = async () => {
 
         child_name: childName,
 
-        child_age: age || 'not provided',
+        child_age:
 
-        selected_language: profile.language,
+          roster.length === 1
+
+          ? roster[0].age
+
+          : 'not provided',
+
+        selected_language:
+          profile.language,
+
+        greeting:
+          profile.greeting,
 
         parent_notes: [
-          personality,
-          'Speak naturally like a warm elderly grandfather.',
-          'Santa is calling from ' + profile.location + '.',
-          extra
-        ].filter(Boolean).join(' '),
 
-        greeting: profile.greeting
+          'Speak calmly, warmly and naturally like a wise elderly grandfather.',
+
+          'Say Ho Ho Ho only once in the opening greeting. Never repeat it.',
+
+          'Santa is calling from ' +
+          profile.location + '.',
+
+          'Include every child in the conversation.',
+
+          'Keep each child’s name, age and personal instructions separate.',
+
+          'Ask one question at a time.',
+
+          'Children roster: ' +
+          JSON.stringify(childInstructions),
+
+          'General parent instructions: ' +
+          (extra || 'None')
+
+        ].join('\n')
 
       },
+
+      /* SANTA ANSWERS */
 
       onConnect: () => {
 
@@ -818,17 +1246,17 @@ $('callBtn').onclick = async () => {
         $('status').textContent =
           'Connected to ' + profile.name;
 
-        setLiveState('Santa is listening');
+        state('Santa is listening');
 
         startTimer();
 
       },
 
+      /* DISCONNECT */
+
       onDisconnect: () => {
 
         if (attempt !== callAttempt) return;
-
-        stopRinging();
 
         callAttempt++;
 
@@ -836,13 +1264,15 @@ $('callBtn').onclick = async () => {
 
       },
 
+      /* CONNECTION STATUS */
+
       onStatusChange: status => {
 
         if (attempt !== callAttempt) return;
 
         if (status === 'connecting') {
 
-          setLiveState('Connecting…');
+          state('Connecting…');
 
         }
 
@@ -859,25 +1289,35 @@ $('callBtn').onclick = async () => {
 
           stopRinging();
 
-          setLiveState('Disconnected');
+          state('Disconnected');
 
         }
 
       },
 
+      /* SPEAKING AND LISTENING */
+
       onModeChange: mode => {
 
         if (attempt !== callAttempt) return;
 
-        setLiveState(
+        state(
+
           muted
+
           ? 'Microphone muted'
+
           : mode === 'speaking'
+
           ? 'Santa is speaking…'
+
           : 'Santa is listening'
+
         );
 
       },
+
+      /* CONNECTION ERROR */
 
       onError: error => {
 
@@ -887,7 +1327,7 @@ $('callBtn').onclick = async () => {
 
         console.error(error);
 
-        setLiveState(
+        state(
           'Connection problem. Please try again.'
         );
 
@@ -915,18 +1355,22 @@ $('callBtn').onclick = async () => {
 
     cancelRingWait();
 
+    clearInterval(tick);
+
     console.error(error);
 
     $('status').textContent =
       'Santa could not connect';
 
-    setLiveState(
-      error?.name === 'NotAllowedError'
-      ? 'Microphone permission is needed.'
-      : 'Connection failed. End the call and try again.'
-    );
+    state(
 
-    if (tick) clearInterval(tick);
+      error?.name === 'NotAllowedError'
+
+      ? 'Microphone permission is needed.'
+
+      : 'Connection failed. End the call and try again.'
+
+    );
 
     starting = false;
 
@@ -947,15 +1391,23 @@ $('mute').onclick = () => {
   conversation.setMicMuted(muted);
 
   $('mute').innerHTML =
+
     (muted ? '🔇' : '🎙') +
+
     '<small>' +
+
     (muted ? 'Muted' : 'Mute') +
+
     '</small>';
 
-  setLiveState(
+  state(
+
     muted
+
     ? 'Microphone muted'
+
     : 'Santa is listening'
+
   );
 
 };
@@ -963,8 +1415,6 @@ $('mute').onclick = () => {
 /* HANG UP */
 
 $('hang').onclick = endCall;
-
-$('back').onclick = endCall;
 
 </script>
 
