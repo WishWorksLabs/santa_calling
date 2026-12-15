@@ -29,6 +29,101 @@ button{border:0;border-radius:14px;padding:15px 18px;font:600 16px inherit;curso
 .call-santa{background:radial-gradient(circle at 50% 0,#274a32,#07150f 70%);border-radius:24px;padding:18px 12px}
 #styleName{font-size:11px;letter-spacing:1.3px;color:var(--gold);text-transform:uppercase}
 .hidden{display:none!important}
+
+/* Full-screen call layout */
+body:has(#call[style*="block"]) header {
+  display: none;
+}
+
+#call {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  z-index: 999;
+}
+
+#callShell {
+  height: 100dvh;
+  width: 100%;
+  border-radius: 0;
+  padding: 65px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.call-android {
+  background: linear-gradient(160deg,
+    #25332e, #101714, #050807);
+}
+
+.call-ios {
+  background: linear-gradient(160deg,
+    #555963, #292c33, #101114);
+}
+
+.call-santa {
+  background: radial-gradient(circle,
+    #31543b, #07150f);
+}
+
+#styleName {
+  display: none;
+}
+
+#portrait {
+  width: 210px;
+  height: 210px;
+  margin: 35px auto 30px;
+  border: none;
+}
+
+#portrait span {
+  font-size: 115px;
+}
+
+#callName {
+  font-size: 34px;
+  font-weight: 500;
+}
+
+#status {
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+#timer {
+  font-size: 18px;
+}
+
+.controls {
+  margin-top: auto;
+  margin-bottom: 35px;
+  gap: 65px;
+}
+
+.ctrl {
+  width: 75px;
+  height: 75px;
+  background: #ffffff25;
+  border: none;
+}
+
+.ctrl.hang {
+  background: #ed3038;
+}
+
+.call-ios .ctrl {
+  background: #ffffff30;
+}
+
+.call-ios .ctrl.hang {
+  background: #ff3b30;
+}
+
+#back, #call > .note {
+  display: none;
+}
 </style></head>
 <body><main>
 <header><div class="mark">🎅</div><h1>Santa Calling</h1><div class="sub">North Pole Hotline</div></header>
