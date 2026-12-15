@@ -164,6 +164,7 @@ button {
 }
 
 #callShell {
+  height: 100vh;
   height: 100dvh;
   width: 100%;
   padding: calc(40px + env(safe-area-inset-top))
@@ -450,6 +451,142 @@ let conversation = null;
 let starting = false;
 let callAttempt = 0;
 
+/* TELEPHONE RINGING SOUND */
+
+let ringContext = null;
+let ringInterval = null;
+let ringNodes = [];
+
+function startRinging() {
+
+  stopRinging();
+
+  try {
+
+    const AudioContextClass =
+      window.AudioContext ||
+      window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    const context = new AudioContextClass();
+
+    ringContext = context;
+
+    function playRing() {
+
+      if (ringContext !== context ||
+          context.state !== 'running') return;
+
+      const now = context.currentTime;
+
+      const oscillator =
+        context.createOscillator();
+
+      const gain = context.createGain();
+
+      oscillator.type = 'sine';
+
+      oscillator.frequency.value = 425;
+
+      gain.gain.setValueAtTime(0, now);
+
+      gain.gain.linearRampToValueAtTime(
+        0.15, now + 0.02
+      );
+
+      gain.gain.setValueAtTime(
+        0.15, now + 0.95
+      );
+
+      gain.gain.linearRampToValueAtTime(
+        0, now + 1
+      );
+
+      oscillator.connect(gain);
+
+      gain.connect(context.destination);
+
+      ringNodes.push(oscillator);
+
+      oscillator.onended = () => {
+
+        oscillator.disconnect();
+        gain.disconnect();
+
+        ringNodes = ringNodes.filter(
+          node => node !== oscillator
+        );
+
+      };
+
+      oscillator.start(now);
+      oscillator.stop(now + 1);
+
+    }
+
+    context.resume().then(() => {
+
+      if (ringContext !== context) return;
+
+      playRing();
+
+      ringInterval = setInterval(
+        playRing, 4000
+      );
+
+    }).catch(error => {
+
+      console.warn('Ringing unavailable:', error);
+
+      if (ringContext === context) {
+        stopRinging();
+      }
+
+    });
+
+  } catch (error) {
+
+    console.warn('Ringing unavailable:', error);
+
+    stopRinging();
+
+  }
+
+}
+
+function stopRinging() {
+
+  if (ringInterval !== null) {
+    clearInterval(ringInterval);
+  }
+
+  ringInterval = null;
+
+  ringNodes.forEach(node => {
+
+    try {
+      node.stop();
+    } catch (error) {}
+
+  });
+
+  ringNodes = [];
+
+  const context = ringContext;
+
+  ringContext = null;
+
+  if (context && context.state !== 'closed') {
+
+    context.close().catch(() => {});
+
+  }
+
+}
+
+/* LANGUAGE SETTINGS */
+
 const languageNames = {
   ro: 'Romanian',
   en: 'English',
@@ -462,34 +599,51 @@ const greetings = {
   fi: 'Ho, ho, ho! Hei'
 };
 
+/* CALL THEME SELECTION */
+
 document.querySelectorAll('.style').forEach(b => {
+
   b.addEventListener('click', () => {
 
     selected = b.dataset.style;
 
     document.querySelectorAll('.style').forEach(x => {
+
       x.setAttribute(
         'aria-pressed', String(x === b)
       );
+
     });
 
   });
+
 });
 
+/* CALL STATUS */
+
 function setLiveState(text) {
+
   $('liveState').textContent = text;
+
 }
+
+/* CALL TIMER */
 
 function startTimer() {
 
   if (tick) clearInterval(tick);
 
   seconds = 0;
+
+  const connectedAt = Date.now();
+
   $('timer').textContent = '00:00';
 
   tick = setInterval(() => {
 
-    seconds++;
+    seconds = Math.floor(
+      (Date.now() - connectedAt) / 1000
+    );
 
     $('timer').textContent =
       String(Math.floor(seconds / 60))
@@ -502,43 +656,65 @@ function startTimer() {
 
 }
 
+/* RETURN TO SETTINGS */
+
 function showSetup() {
+
+  stopRinging();
 
   if (tick) clearInterval(tick);
 
   tick = null;
 
   $('timer').textContent = '00:00';
+
   $('call').style.display = 'none';
+
   $('setup').style.display = 'block';
 
   $('callBtn').disabled = false;
+
   $('callBtn').textContent = '☎ Call Santa';
 
   starting = false;
+
   conversation = null;
+
   muted = false;
 
 }
+
+/* END CALL */
 
 async function endCall() {
 
   callAttempt++;
 
+  stopRinging();
+
   const active = conversation;
+
   conversation = null;
 
   showSetup();
 
   if (active) {
+
     try {
+
       await active.endSession();
-    } catch (e) {
-      console.warn('End session:', e);
+
+    } catch (error) {
+
+      console.warn('End session:', error);
+
     }
+
   }
 
 }
+
+/* START CALL */
 
 $('callBtn').onclick = async () => {
 
@@ -549,21 +725,30 @@ $('callBtn').onclick = async () => {
   starting = true;
 
   $('callBtn').disabled = true;
+
   $('setup').style.display = 'none';
+
   $('call').style.display = 'block';
 
-  $('callShell').className = 'call-' + selected;
+  $('callShell').className =
+    'call-' + selected;
 
-  $('callName').textContent = 'Santa Claus';
+  $('callName').textContent =
+    'Santa Claus';
 
   $('status').textContent =
     'Calling the North Pole…';
 
-  setLiveState('Please allow microphone access');
+  setLiveState('Connecting…');
 
-  $('mute').innerHTML = '🎙<small>Mute</small>';
+  $('mute').innerHTML =
+    '🎙<small>Mute</small>';
 
   muted = false;
+
+  /* START TELEPHONE RINGING */
+
+  startRinging();
 
   try {
 
@@ -573,7 +758,9 @@ $('callBtn').onclick = async () => {
       });
 
     permissionStream.getTracks().forEach(track => {
+
       track.stop();
+
     });
 
     if (attempt !== callAttempt) return;
@@ -585,9 +772,16 @@ $('callBtn').onclick = async () => {
       'my little friend';
 
     const age = $('age').value.trim();
+
     const extra = $('extra').value.trim();
-    const personality = $('personality').value;
-    const voiceChoice = $('voice').value;
+
+    const personality =
+      $('personality').value;
+
+    const voiceChoice =
+      $('voice').value;
+
+    /* CONNECT TO ELEVENLABS */
 
     const session = await Conversation.startSession({
 
@@ -611,9 +805,13 @@ $('callBtn').onclick = async () => {
 
       },
 
+      /* SANTA ANSWERS */
+
       onConnect: () => {
 
         if (attempt !== callAttempt) return;
+
+        stopRinging();
 
         $('status').textContent =
           'Connected to Santa';
@@ -624,33 +822,52 @@ $('callBtn').onclick = async () => {
 
       },
 
+      /* CONNECTION ENDS */
+
       onDisconnect: () => {
 
         if (attempt !== callAttempt) return;
 
+        stopRinging();
+
         callAttempt++;
+
         showSetup();
 
       },
+
+      /* CONNECTION STATUS */
 
       onStatusChange: status => {
 
         if (attempt !== callAttempt) return;
 
         if (status === 'connecting') {
+
           setLiveState('Connecting…');
+
         }
 
         if (status === 'connected') {
+
+          stopRinging();
+
           $('status').textContent =
             'Santa is on the line';
+
         }
 
         if (status === 'disconnected') {
+
+          stopRinging();
+
           setLiveState('Disconnected');
+
         }
 
       },
+
+      /* SANTA SPEAKING OR LISTENING */
 
       onModeChange: mode => {
 
@@ -666,9 +883,13 @@ $('callBtn').onclick = async () => {
 
       },
 
+      /* CONNECTION ERROR */
+
       onError: error => {
 
         if (attempt !== callAttempt) return;
+
+        stopRinging();
 
         console.error(error);
 
@@ -681,16 +902,22 @@ $('callBtn').onclick = async () => {
     });
 
     if (attempt !== callAttempt) {
+
       await session.endSession();
+
       return;
+
     }
 
     conversation = session;
+
     starting = false;
 
   } catch (error) {
 
     if (attempt !== callAttempt) return;
+
+    stopRinging();
 
     console.error(error);
 
@@ -706,11 +933,14 @@ $('callBtn').onclick = async () => {
     if (tick) clearInterval(tick);
 
     starting = false;
+
     $('callBtn').disabled = false;
 
   }
 
 };
+
+/* MICROPHONE MUTE */
 
 $('mute').onclick = () => {
 
@@ -734,7 +964,10 @@ $('mute').onclick = () => {
 
 };
 
+/* HANG UP BUTTON */
+
 $('hang').onclick = endCall;
+
 $('back').onclick = endCall;
 
 </script>
