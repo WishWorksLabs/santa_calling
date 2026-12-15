@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -153,6 +152,16 @@ button {
   margin: 10px 2px;
 }
 
+.voice-info {
+  background: #08170f;
+  border: 1px solid #385543;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 10px;
+  color: var(--gold);
+  font-size: 13px;
+}
+
 /* FULL SCREEN CALL */
 
 #call {
@@ -194,8 +203,6 @@ button {
   display: none;
 }
 
-/* SANTA PHOTOGRAPH */
-
 #portrait {
   width: clamp(150px, 60vw, 240px);
   aspect-ratio: 1;
@@ -232,9 +239,8 @@ button {
   font-variant-numeric: tabular-nums;
   margin-top: 15px;
   color: #ddd;
+  visibility: hidden;
 }
-
-/* CALL CONTROLS */
 
 .controls {
   display: flex;
@@ -278,13 +284,10 @@ button {
 #back {
   display: none;
 }
-
 </style>
 </head>
 
 <body>
-
-<!-- TELEPHONE RING SOUND -->
 
 <audio id="ringAudio"
   src="./ring.mp3"
@@ -297,7 +300,7 @@ button {
 <header>
   <div class="mark">🎅</div>
   <h1>Santa Calling</h1>
-  <div class="sub">North Pole Hotline</div>
+  <div class="sub">North Pole Hotline · V1.4</div>
 </header>
 
 <section id="setup">
@@ -312,21 +315,18 @@ button {
 
   <label for="language">Language</label>
   <select id="language">
-    <option value="ro">Romanian</option>
-    <option value="en">English</option>
-    <option value="fi">Finnish</option>
+    <option value="ro">🇷🇴 Romanian</option>
+    <option value="en">🇬🇧 English</option>
+    <option value="fi">🇫🇮 Finnish</option>
   </select>
+
+  <div class="voice-info" id="voiceInfo">
+    🎙 Moș Crăciun — Romanian voice
+  </div>
 
   <label for="age">Child age (optional)</label>
   <input id="age" type="number"
     min="2" max="17" placeholder="Age">
-
-  <label for="voice">Santa's speaking style</label>
-  <select id="voice">
-    <option>Deep &amp; warm</option>
-    <option>Jolly &amp; cheerful</option>
-    <option>Gentle &amp; wise</option>
-  </select>
 
   <label for="personality">Santa's personality</label>
   <select id="personality">
@@ -389,8 +389,6 @@ button {
 
 </section>
 
-<!-- LIVE CALL SCREEN -->
-
 <section id="call">
 
   <div id="callShell" class="call-android">
@@ -446,8 +444,6 @@ const $ = id => document.getElementById(id);
 const AGENT_ID =
   "agent_9201m9x8w40ce26tm7dvtctvgpye";
 
-/* RING DURATION */
-
 const RING_DURATION = 6000;
 
 let selected = 'android';
@@ -462,6 +458,54 @@ let ringTimeout = null;
 let finishRingWait = null;
 
 const ringAudio = $('ringAudio');
+
+/* CUSTOM LANGUAGE VOICES */
+
+const languages = {
+
+  ro: {
+    language: 'Romanian',
+    name: 'Moș Crăciun',
+    voiceLabel: 'Moș Crăciun — Romanian voice',
+    greeting: 'Ho, ho, ho! Salut',
+    fallbackName: 'dragul Moșului',
+    location: 'the North Pole'
+  },
+
+  en: {
+    language: 'English',
+    name: 'Santa Claus',
+    voiceLabel: 'Santa Claus — English voice',
+    greeting: 'Ho, ho, ho! Hello there',
+    fallbackName: 'my little friend',
+    location: 'the North Pole'
+  },
+
+  fi: {
+    language: 'Finnish',
+    name: 'Joulupukki',
+    voiceLabel: 'Joulupukki — Finnish voice',
+    greeting: 'Ho ho hoo! Hei',
+    fallbackName: 'rakas ystävä',
+    location: 'Korvatunturi'
+  }
+
+};
+
+function updateVoiceInfo() {
+
+  const lang = $('language').value;
+
+  $('voiceInfo').textContent =
+    '🎙 ' + languages[lang].voiceLabel;
+
+}
+
+$('language').addEventListener(
+  'change', updateVoiceInfo
+);
+
+updateVoiceInfo();
 
 /* MP3 RINGING SYSTEM */
 
@@ -532,20 +576,6 @@ function cancelRingWait() {
   }
 
 }
-
-/* LANGUAGE SETTINGS */
-
-const languageNames = {
-  ro: 'Romanian',
-  en: 'English',
-  fi: 'Finnish'
-};
-
-const greetings = {
-  ro: 'Ho, ho, ho! Salut',
-  en: 'Ho, ho, ho! Hello there',
-  fi: 'Ho, ho, ho! Hei'
-};
 
 /* CALL THEME SELECTION */
 
@@ -678,6 +708,21 @@ $('callBtn').onclick = async () => {
 
   const attempt = ++callAttempt;
 
+  const lang = $('language').value;
+
+  const profile = languages[lang];
+
+  const childName =
+    $('names').value.trim() ||
+    profile.fallbackName;
+
+  const age = $('age').value.trim();
+
+  const extra = $('extra').value.trim();
+
+  const personality =
+    $('personality').value;
+
   starting = true;
 
   $('callBtn').disabled = true;
@@ -690,10 +735,10 @@ $('callBtn').onclick = async () => {
     'call-' + selected;
 
   $('callName').textContent =
-    'Santa Claus';
+    profile.name;
 
   $('status').textContent =
-    'Calling the North Pole…';
+    'Calling ' + profile.location + '…';
 
   setLiveState('Ringing…');
 
@@ -704,19 +749,13 @@ $('callBtn').onclick = async () => {
 
   muted = false;
 
-  /* PLAY MP3 IMMEDIATELY */
-
   startRinging();
 
   try {
 
-    /* WAIT SIX SECONDS */
-
     await waitForRinging();
 
     if (attempt !== callAttempt) return;
-
-    /* STOP SOUND BEFORE MICROPHONE */
 
     stopRinging();
 
@@ -735,27 +774,21 @@ $('callBtn').onclick = async () => {
 
     if (attempt !== callAttempt) return;
 
-    const lang = $('language').value;
-
-    const childName =
-      $('names').value.trim() ||
-      'my little friend';
-
-    const age = $('age').value.trim();
-
-    const extra = $('extra').value.trim();
-
-    const personality =
-      $('personality').value;
-
-    const voiceChoice =
-      $('voice').value;
-
-    /* CONNECT TO ELEVENLABS */
+    /* CONNECT USING THE SELECTED LANGUAGE */
 
     const session = await Conversation.startSession({
 
       agentId: AGENT_ID,
+
+      overrides: {
+
+        agent: {
+
+          language: lang
+
+        }
+
+      },
 
       dynamicVariables: {
 
@@ -763,19 +796,18 @@ $('callBtn').onclick = async () => {
 
         child_age: age || 'not provided',
 
-        selected_language: languageNames[lang],
+        selected_language: profile.language,
 
         parent_notes: [
           personality,
-          voiceChoice,
+          'Speak naturally like a warm elderly grandfather.',
+          'Santa is calling from ' + profile.location + '.',
           extra
-        ].filter(Boolean).join('. '),
+        ].filter(Boolean).join(' '),
 
-        greeting: greetings[lang]
+        greeting: profile.greeting
 
       },
-
-      /* SANTA ANSWERS */
 
       onConnect: () => {
 
@@ -784,15 +816,13 @@ $('callBtn').onclick = async () => {
         stopRinging();
 
         $('status').textContent =
-          'Connected to Santa';
+          'Connected to ' + profile.name;
 
         setLiveState('Santa is listening');
 
         startTimer();
 
       },
-
-      /* CONNECTION ENDS */
 
       onDisconnect: () => {
 
@@ -805,8 +835,6 @@ $('callBtn').onclick = async () => {
         showSetup();
 
       },
-
-      /* CONNECTION STATUS */
 
       onStatusChange: status => {
 
@@ -823,7 +851,7 @@ $('callBtn').onclick = async () => {
           stopRinging();
 
           $('status').textContent =
-            'Santa is on the line';
+            profile.name + ' is on the line';
 
         }
 
@@ -836,8 +864,6 @@ $('callBtn').onclick = async () => {
         }
 
       },
-
-      /* SPEAKING OR LISTENING */
 
       onModeChange: mode => {
 
@@ -852,8 +878,6 @@ $('callBtn').onclick = async () => {
         );
 
       },
-
-      /* CONNECTION ERROR */
 
       onError: error => {
 
