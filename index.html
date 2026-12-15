@@ -175,21 +175,15 @@ button {
   overflow-y: auto;
 }
 
-/* ANDROID THEME */
-
 .call-android {
   background: linear-gradient(160deg,
     #25332e, #101714, #050807);
 }
 
-/* IPHONE THEME */
-
 .call-ios {
   background: linear-gradient(160deg,
     #555963, #292c33, #101114);
 }
-
-/* CHRISTMAS THEME */
 
 .call-santa {
   background: radial-gradient(circle at top,
@@ -289,6 +283,15 @@ button {
 </head>
 
 <body>
+
+<!-- TELEPHONE RING SOUND -->
+
+<audio id="ringAudio"
+  src="./ring.mp3"
+  preload="auto"
+  loop>
+</audio>
+
 <main>
 
 <header>
@@ -406,7 +409,7 @@ button {
     </div>
 
     <div id="liveState">
-      Connecting…
+      Ringing…
     </div>
 
     <div id="timer">00:00</div>
@@ -443,6 +446,10 @@ const $ = id => document.getElementById(id);
 const AGENT_ID =
   "agent_9201m9x8w40ce26tm7dvtctvgpye";
 
+/* RING DURATION */
+
+const RING_DURATION = 6000;
+
 let selected = 'android';
 let seconds = 0;
 let tick = null;
@@ -451,135 +458,76 @@ let conversation = null;
 let starting = false;
 let callAttempt = 0;
 
-/* TELEPHONE RINGING SOUND */
+let ringTimeout = null;
+let finishRingWait = null;
 
-let ringContext = null;
-let ringInterval = null;
-let ringNodes = [];
+const ringAudio = $('ringAudio');
+
+/* MP3 RINGING SYSTEM */
 
 function startRinging() {
 
   stopRinging();
 
-  try {
+  ringAudio.volume = 1.0;
+  ringAudio.currentTime = 0;
 
-    const AudioContextClass =
-      window.AudioContext ||
-      window.webkitAudioContext;
+  ringAudio.play().catch(error => {
 
-    if (!AudioContextClass) return;
+    console.warn('Ring playback failed:', error);
 
-    const context = new AudioContextClass();
-
-    ringContext = context;
-
-    function playRing() {
-
-      if (ringContext !== context ||
-          context.state !== 'running') return;
-
-      const now = context.currentTime;
-
-      const oscillator =
-        context.createOscillator();
-
-      const gain = context.createGain();
-
-      oscillator.type = 'sine';
-
-      oscillator.frequency.value = 425;
-
-      gain.gain.setValueAtTime(0, now);
-
-      gain.gain.linearRampToValueAtTime(
-        0.15, now + 0.02
-      );
-
-      gain.gain.setValueAtTime(
-        0.15, now + 0.95
-      );
-
-      gain.gain.linearRampToValueAtTime(
-        0, now + 1
-      );
-
-      oscillator.connect(gain);
-
-      gain.connect(context.destination);
-
-      ringNodes.push(oscillator);
-
-      oscillator.onended = () => {
-
-        oscillator.disconnect();
-        gain.disconnect();
-
-        ringNodes = ringNodes.filter(
-          node => node !== oscillator
-        );
-
-      };
-
-      oscillator.start(now);
-      oscillator.stop(now + 1);
-
-    }
-
-    context.resume().then(() => {
-
-      if (ringContext !== context) return;
-
-      playRing();
-
-      ringInterval = setInterval(
-        playRing, 4000
-      );
-
-    }).catch(error => {
-
-      console.warn('Ringing unavailable:', error);
-
-      if (ringContext === context) {
-        stopRinging();
-      }
-
-    });
-
-  } catch (error) {
-
-    console.warn('Ringing unavailable:', error);
-
-    stopRinging();
-
-  }
+  });
 
 }
 
 function stopRinging() {
 
-  if (ringInterval !== null) {
-    clearInterval(ringInterval);
-  }
+  ringAudio.pause();
 
-  ringInterval = null;
+  try {
 
-  ringNodes.forEach(node => {
+    ringAudio.currentTime = 0;
 
-    try {
-      node.stop();
-    } catch (error) {}
+  } catch (error) {}
+
+}
+
+function waitForRinging() {
+
+  return new Promise(resolve => {
+
+    finishRingWait = resolve;
+
+    ringTimeout = setTimeout(() => {
+
+      ringTimeout = null;
+      finishRingWait = null;
+
+      resolve();
+
+    }, RING_DURATION);
 
   });
 
-  ringNodes = [];
+}
 
-  const context = ringContext;
+function cancelRingWait() {
 
-  ringContext = null;
+  if (ringTimeout !== null) {
 
-  if (context && context.state !== 'closed') {
+    clearTimeout(ringTimeout);
 
-    context.close().catch(() => {});
+    ringTimeout = null;
+
+  }
+
+  if (finishRingWait) {
+
+    const resolve = finishRingWait;
+
+    finishRingWait = null;
+
+    resolve();
 
   }
 
@@ -637,6 +585,8 @@ function startTimer() {
 
   const connectedAt = Date.now();
 
+  $('timer').style.visibility = 'visible';
+
   $('timer').textContent = '00:00';
 
   tick = setInterval(() => {
@@ -662,11 +612,15 @@ function showSetup() {
 
   stopRinging();
 
+  cancelRingWait();
+
   if (tick) clearInterval(tick);
 
   tick = null;
 
   $('timer').textContent = '00:00';
+
+  $('timer').style.visibility = 'hidden';
 
   $('call').style.display = 'none';
 
@@ -691,6 +645,8 @@ async function endCall() {
   callAttempt++;
 
   stopRinging();
+
+  cancelRingWait();
 
   const active = conversation;
 
@@ -739,18 +695,32 @@ $('callBtn').onclick = async () => {
   $('status').textContent =
     'Calling the North Pole…';
 
-  setLiveState('Connecting…');
+  setLiveState('Ringing…');
+
+  $('timer').style.visibility = 'hidden';
 
   $('mute').innerHTML =
     '🎙<small>Mute</small>';
 
   muted = false;
 
-  /* START TELEPHONE RINGING */
+  /* PLAY MP3 IMMEDIATELY */
 
   startRinging();
 
   try {
+
+    /* WAIT SIX SECONDS */
+
+    await waitForRinging();
+
+    if (attempt !== callAttempt) return;
+
+    /* STOP SOUND BEFORE MICROPHONE */
+
+    stopRinging();
+
+    setLiveState('Connecting…');
 
     const permissionStream =
       await navigator.mediaDevices.getUserMedia({
@@ -867,7 +837,7 @@ $('callBtn').onclick = async () => {
 
       },
 
-      /* SANTA SPEAKING OR LISTENING */
+      /* SPEAKING OR LISTENING */
 
       onModeChange: mode => {
 
@@ -919,6 +889,8 @@ $('callBtn').onclick = async () => {
 
     stopRinging();
 
+    cancelRingWait();
+
     console.error(error);
 
     $('status').textContent =
@@ -964,7 +936,7 @@ $('mute').onclick = () => {
 
 };
 
-/* HANG UP BUTTON */
+/* HANG UP */
 
 $('hang').onclick = endCall;
 
