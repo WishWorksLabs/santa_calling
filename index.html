@@ -631,7 +631,7 @@ import { Conversation } from
 const $ = id => document.getElementById(id);
 
 const AGENT_ID =
-  'agent_9201m9x8w40ce26tm7dvtctvgpye';
+  'agent_1901ma0f5n2xf7s8ahe9pr317q2x';
 
 const ringAudio = $('ringAudio');
 
@@ -973,6 +973,8 @@ function startTimer() {
       String(seconds % 60)
         .padStart(2, '0');
 
+    if (seconds === 100 && conversation) conversation.sendContextualUpdate('Time is nearly up. Say a short warm goodbye now in the selected language, explaining that the elves need help in the workshop.');
+    if (seconds >= 120) endCall();
   }, 1000);
 
 }
@@ -1189,49 +1191,6 @@ $('callBtn').onclick = async () => {
           language: lang
 
         }
-
-      },
-
-      dynamicVariables: {
-
-        child_name: childName,
-
-        child_age:
-
-          roster.length === 1
-
-          ? roster[0].age
-
-          : 'not provided',
-
-        selected_language:
-          profile.language,
-
-        greeting:
-          profile.greeting,
-
-        parent_notes: [
-
-          'Speak calmly, warmly and naturally like a wise elderly grandfather.',
-
-          'Say Ho Ho Ho only once in the opening greeting. Never repeat it.',
-
-          'Santa is calling from ' +
-          profile.location + '.',
-
-          'Include every child in the conversation.',
-
-          'Keep each child’s name, age and personal instructions separate.',
-
-          'Ask one question at a time.',
-
-          'Children roster: ' +
-          JSON.stringify(childInstructions),
-
-          'General parent instructions: ' +
-          (extra || 'None')
-
-        ].join('\n')
 
       },
 
