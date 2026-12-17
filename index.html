@@ -1146,18 +1146,7 @@ $('callBtn').onclick = async () => {
 
     state('Connecting…');
 
-    const stream =
-      await navigator.mediaDevices.getUserMedia({
-
-        audio: true
-
-      });
-
-    stream.getTracks().forEach(track => {
-
-      track.stop();
-
-    });
+    // ElevenLabs owns microphone capture; avoid opening it twice.
 
     if (attempt !== callAttempt) return;
 
